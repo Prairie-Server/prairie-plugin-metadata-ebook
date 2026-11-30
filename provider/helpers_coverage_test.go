@@ -239,11 +239,18 @@ func TestOpenLibraryMappingAndErrorEdges(t *testing.T) {
 	if got := edition.toMatch("").Description; got != "map description" {
 		t.Fatalf("description = %q", got)
 	}
-	doc := openLibrarySearchDoc{Key: "/books/OL123M", Title: "Doc"}
+	doc := openLibrarySearchDoc{Title: "Doc"}
+	doc.Editions.Docs = append(doc.Editions.Docs, struct {
+		Key string `json:"key"`
+	}{Key: "/books/OL123M"})
 	if got := doc.toMatch("").ProviderID; got != "OL123M" {
-		t.Fatalf("provider id from key = %q", got)
+		t.Fatalf("provider id from edition key = %q", got)
 	}
-	if got := (openLibrarySearchDoc{Key: "/works/OL1W", Title: "No Edition"}).toMatch("").ProviderID; got != "" {
+	noEdition := openLibrarySearchDoc{Title: "No Edition"}
+	noEdition.Editions.Docs = append(noEdition.Editions.Docs, struct {
+		Key string `json:"key"`
+	}{Key: "/works/OL1W"})
+	if got := noEdition.toMatch("").ProviderID; got != "" {
 		t.Fatalf("unexpected provider id = %q", got)
 	}
 
